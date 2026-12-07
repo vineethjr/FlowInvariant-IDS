@@ -1,0 +1,25 @@
+# Virtual environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw and processed multi-GB datasets (never commit to GitHub)
+data/raw/
+data/processed/
+*.csv
+*.parquet
+*.zip
+
+# Model checkpoints & logs
+checkpoints/
+results/*.pt
+results/*.onnx
+
+# OS / IDE / Office temp files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*
+*.tmp

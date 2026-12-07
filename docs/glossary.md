@@ -1,0 +1,30 @@
+# FlowInvariant-IDS: Plain-Language Glossary
+
+This file grows with us in every phase. Every technical word is explained in one simple sentence.
+
+---
+
+## Phase 0: The Basics
+
+- **Network Flow:** A summary card of one conversation between two computers (who talked, for how long, and how many bytes were sent), without reading the private message inside.
+- **Intrusion Detection System (IDS):** A digital security guard that watches network flows and raises an alarm when a conversation looks like a cyberattack.
+- **Machine Learning (ML) Model:** A computer program that learns patterns from past examples instead of following hand-written if-else rules.
+- **Train Set:** The practice textbook and sample questions the model studies from to learn patterns.
+- **Validation Set:** A mock exam taken during practice to tune settings, without peeking at the final exam.
+- **Test Set:** The final exam paper that the model sees only once at the very end to check how well it actually learned.
+- **Shortcut:** A lazy trick or coincidence in the practice data (like a specific port number or TTL value) that helps the model guess right in practice, but fails in the real world.
+- **Data Leakage:** Accidentally letting hints or answers from the final exam leak into the practice study material, making the score look fake-good.
+- **Domain:** One specific network environment (with its own computers, routers, and traffic habits), like one particular school or office building.
+- **Cross-Domain Testing:** Training the security guard in one building and testing them in a completely new building they have never visited before.
+- **Leave-One-Dataset-Out (LODO):** A testing rule where we train on all datasets except one, and save that unseen dataset strictly as the final exam.
+
+---
+
+## Phase 1: The Data
+
+- **Dataset Schema:** The exact list of column names, meanings, and units in a data table (all 3 of our datasets share the same 43 NetFlow v2 columns).
+- **Class Imbalance:** When one label appears way more often than the other (like 99 attack cards for every 1 safe card).
+- **Deduplication:** Removing exact or near-identical photocopies of the same flow so the model cannot memorize repeated rows.
+- **Block-Wise Split:** Grouping flows by the same computer/session and keeping each whole group together in either train, validation, or calibration—never splitting a group across both.
+- **Single-Feature Stump:** A tiny one-rule test that checks if a single column all by itself can predict "Attack" on the training data (used to spot sneaky shortcuts).
+- **Polars:** A fast Python table library that streams huge files in small chunks so a 16 GB RAM laptop does not crash.
