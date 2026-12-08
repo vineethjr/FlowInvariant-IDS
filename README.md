@@ -3,7 +3,7 @@
 **Shortcut-Suppressed Cross-Domain IoT Intrusion Detection Using Invariant Risk Learning and Uncertainty-Aware Abstention**
 
 - **Institution:** Department of Computer Applications (DCA), Cochin University of Science and Technology (CUSAT)
-- **Team:** Vineeth, Vishnupriya, Mekhana
+- **Team:** Mekhana Rajesh, Vineeth J, Vishnupriya K
 - **Project Guide:** Dr. Rafidha Rehiman K.A., Assistant Professor, DCA, CUSAT
 
 ## Current Progress (Phase 1: Data & Leakage Hygiene)
