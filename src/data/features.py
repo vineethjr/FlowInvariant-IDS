@@ -22,6 +22,7 @@ DEFAULT_ARTIFACT_COLS = [
 ]
 
 TARGET_COLS = ["Label", "Attack"]
+META_COLS = ["split"]
 
 
 def get_feature_sets(all_columns: list[str], artifact_cols: list[str] = None) -> dict[str, list[str]]:
@@ -35,9 +36,10 @@ def get_feature_sets(all_columns: list[str], artifact_cols: list[str] = None) ->
     if artifact_cols is None:
         artifact_cols = DEFAULT_ARTIFACT_COLS
 
-    base_exclude = set(TARGET_COLS) | {"IPV4_SRC_ADDR", "IPV4_DST_ADDR", "DNS_QUERY_ID", "FTP_COMMAND_RET_CODE"}
+    non_feature_cols = set(TARGET_COLS) | set(META_COLS)
+    base_exclude = non_feature_cols | {"IPV4_SRC_ADDR", "IPV4_DST_ADDR", "DNS_QUERY_ID", "FTP_COMMAND_RET_CODE"}
     erm_all = [c for c in all_columns if c not in base_exclude]
-    erm_noport = [c for c in all_columns if c not in set(TARGET_COLS) | set(IDENTITY_COLS)]
+    erm_noport = [c for c in all_columns if c not in non_feature_cols | set(IDENTITY_COLS)]
     clean = [c for c in erm_noport if c not in set(artifact_cols)]
 
     return {

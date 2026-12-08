@@ -13,6 +13,7 @@ from sklearn.metrics import balanced_accuracy_score, matthews_corrcoef
 from sklearn.tree import DecisionTreeClassifier
 
 PROCESSED_DIR = Path("data/processed")
+RESULTS_PATH = Path("results/stump_audit.csv")
 DATASETS = ["NF-UNSW-NB15-v2", "NF-ToN-IoT-v2", "NF-BoT-IoT-v2"]
 EXCLUDE_FROM_STUMP = {"IPV4_SRC_ADDR", "IPV4_DST_ADDR", "Label", "Attack", "split"}
 
@@ -68,6 +69,10 @@ def main() -> None:
     merged = merged.sort_values("mean_bacc", ascending=False)
     print("\n=== Top 15 Features by Mean Single-Feature Balanced Accuracy ===")
     print(merged.head(15).to_string(float_format=lambda x: f"{x:.4f}"))
+
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    merged.to_csv(RESULTS_PATH, index_label="feature")
+    print(f"\nSaved stump audit results to {RESULTS_PATH}")
 
 
 if __name__ == "__main__":
