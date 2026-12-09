@@ -15,7 +15,10 @@
 2. **Reproducible 3-Fold, 5-Seed LODO ERM Baseline (`src/training/train_erm.py`):**
    - Executed 120 runs (3 Leave-One-Dataset-Out folds × 4 feature arms × 5 seeds × 2 model families) using strict source-only `log1p` + `RobustScaler` + median imputation.
    - Saved full results to `results/erm_baselines.csv` and `results/erm_per_attack.csv`.
-3. **Key Empirical Findings (Mean Across 5 Seeds):**
+3. **Leak-Free LODO Data Loader & Expanded Unit Tests (Mekhana Rajesh, `origin/feature` merged):**
+   - Implemented `src/data/lodo_loader.py` (automated fold loading with strict `env_id` tracking and source-only `RobustScaler`/`StandardScaler` fitting) and `tests/test_lodo_loader.py` + `tests/test_phase1_unit.py`.
+   - Resolved Python 3.9 type-annotation compatibility and merged into `main`; full test suite now passes **17/17 `pytest` checks** (leakage, schema, dedup, and loader verification).
+4. **Key Empirical Findings (Mean Across 5 Seeds):**
    - **Dummy Trap Confirmed:** On `NF-BoT-IoT-v2`, `dummy_always_attack` achieves **83.73% Accuracy** with **0.00% Benign Recall** and **0.0000 MCC**.
    - **Shortcut Collapse Confirmed:** Stripping ports and lab artifacts (`clean` arm) causes standard ERM `EdgeMLP` to drop to **MCC = -0.0421** (`NF-BoT-IoT-v2`), **0.1007** (`NF-ToN-IoT-v2`), and **0.0633** (`NF-UNSW-NB15-v2`—a near-floor fold).
    - **Port-Bucketing (`erm_portbucket`) Preserves Shortcuts:** Coarsening ports keeps `MCC = 0.5239` (`LightGBM` on `NF-BoT-IoT-v2`) and `0.5311` (`EdgeMLP` on `NF-ToN-IoT-v2`), matching `arXiv:2607.00553`.
