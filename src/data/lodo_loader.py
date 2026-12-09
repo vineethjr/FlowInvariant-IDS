@@ -6,6 +6,8 @@ For each LODO fold:
 - Fits feature scaling strictly on source-train, then transforms val, cal, and test.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator

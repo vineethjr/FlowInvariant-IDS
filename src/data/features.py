@@ -41,9 +41,23 @@ def get_feature_sets(all_columns: list[str], artifact_cols: list[str] = None) ->
     erm_all = [c for c in all_columns if c not in base_exclude]
     erm_noport = [c for c in all_columns if c not in non_feature_cols | set(IDENTITY_COLS)]
     clean = [c for c in erm_noport if c not in set(artifact_cols)]
+    # ERM-PortBucket replaces raw ports with coarse IANA buckets (0, 1, 2)
+    erm_portbucket = [c for c in erm_noport] + ["SRC_PORT_BUCKET", "DST_PORT_BUCKET"]
 
     return {
         "erm_all": erm_all,
+        "erm_portbucket": erm_portbucket,
         "erm_noport": erm_noport,
         "clean": clean,
     }
+
+
+def add_port_buckets(df):
+    """Add coarse IANA port buckets (0: <1024, 1: 1024..49151, 2: >=49152)."""
+    import numpy as np
+
+    out = df.copy()
+    for raw_col, bucket_col in [("L4_SRC_PORT", "SRC_PORT_BUCKET"), ("L4_DST_PORT", "DST_PORT_BUCKET")]:
+        ports = out[raw_col].to_numpy(dtype=np.int64)
+        out[bucket_col] = np.where(ports < 1024, 0, np.where(ports < 49152, 1, 2)).astype(np.float32)
+    return out

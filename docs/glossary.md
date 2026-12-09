@@ -28,3 +28,16 @@ This file grows with us in every phase. Every technical word is explained in one
 - **Block-Wise Split:** Grouping flows by the same computer/session and keeping each whole group together in either train, validation, or calibration—never splitting a group across both.
 - **Single-Feature Stump:** A tiny one-rule test that checks if a single column all by itself can predict "Attack" on the training data (used to spot sneaky shortcuts).
 - **Polars:** A fast Python table library that streams huge files in small chunks so a 16 GB RAM laptop does not crash.
+
+---
+
+## Phase 2: Baselines & Metrics
+
+- **Classifier:** A model that looks at a network flow's numbers and puts it into a bucket: Safe (`0`) or Attack (`1`).
+- **Empirical Risk Minimization (ERM):** Normal everyday training where the model simply tries to get as many training answers right as possible, even if it uses shortcuts.
+- **Benign Recall:** Out of all truly Safe flows, the fraction the guard correctly lets pass without a false alarm.
+- **Attack Recall:** Out of all truly Attack flows, the fraction the guard successfully catches.
+- **False Positive Rate (FPR):** Out of all truly Safe flows, the fraction the guard wrongly blocks as attacks (`1 - Benign Recall`).
+- **MCC (Matthews Correlation Coefficient):** A balanced report-card score from `-1` to `+1` that only looks good when the guard gets *both* Safe and Attack flows right (`0` means random guessing).
+- **AUROC & AUPRC:** Scores from `0` to `1` that measure how well the guard ranks Attacks higher than Safe flows across all possible alarm thresholds.
+- **Dummy Baseline:** A super-simple "always guess Attack" or "always guess Safe" rule used as a sanity floor so we never celebrate a useless model.
