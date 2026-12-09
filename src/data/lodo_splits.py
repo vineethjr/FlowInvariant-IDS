@@ -40,7 +40,7 @@ def assign_host_blocks(host_df: pd.DataFrame, seed: int = SEED) -> dict[str, str
             missing_a = [s for s in candidates if counts[s]["a"] == 0]
             if missing_a:
                 candidates = missing_a
-        elif b > 0:
+        if b > 0 and len(candidates) == len(targets):
             missing_b = [s for s in candidates if counts[s]["b"] == 0]
             if missing_b:
                 candidates = missing_b

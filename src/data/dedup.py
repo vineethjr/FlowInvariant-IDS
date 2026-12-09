@@ -9,19 +9,11 @@ Performs:
 
 from pathlib import Path
 import duckdb
+from src.data.features import IDENTITY_COLS
 
 RAW_DIR = Path("data/raw")
 PROCESSED_DIR = Path("data/processed")
 REPORT_PATH = Path("docs/data_report.md")
-
-IDENTITY_COLS = [
-    "IPV4_SRC_ADDR",
-    "IPV4_DST_ADDR",
-    "L4_SRC_PORT",
-    "L4_DST_PORT",
-    "DNS_QUERY_ID",
-    "FTP_COMMAND_RET_CODE",
-]
 
 
 def find_dataset_csvs() -> list[Path]:
@@ -114,9 +106,20 @@ def append_dedup_report(stats: list[dict]) -> None:
             f"{b_cnt:,} ({b_cnt/s['dedup_rows']*100:.2f}%) | {a_cnt:,} ({a_cnt/s['dedup_rows']*100:.2f}%) | "
             f"{s['parquet_mb']:.2f} MB |"
         )
-    with REPORT_PATH.open("a", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    print(f"\nAppended deduplication report to {REPORT_PATH}")
+    section = "\n".join(lines) + "\n"
+    marker = "## Deduplication Report"
+    if REPORT_PATH.exists():
+        existing = REPORT_PATH.read_text(encoding="utf-8")
+        if marker in existing:
+            idx = existing.find("\n---\n\n" + marker)
+            if idx == -1:
+                idx = existing.find(marker)
+            existing = existing[:idx].rstrip()
+        REPORT_PATH.write_text((existing + "\n" + section).lstrip("\n"), encoding="utf-8")
+    else:
+        REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        REPORT_PATH.write_text(section.lstrip("\n"), encoding="utf-8")
+    print(f"\nUpdated deduplication report in {REPORT_PATH}")
 
 
 def main() -> None:
