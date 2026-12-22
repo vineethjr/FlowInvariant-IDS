@@ -39,3 +39,11 @@ $$\text{SRI}(S_{\text{sec}}) = \text{SCR}_{\text{after}}(S_{\text{sec}}) - \text
 ## 3. Permutation Sanity Check
 
 To confirm that a shortcut feature $s \in S$ truly drives predictions (not just noisy SHAP values), we permute column $s$ on source/target validation data and measure the drop in MCC ($\Delta \text{MCC}_s$) alongside $I_s$, verifying statistical significance via repeated random permutations.
+
+---
+
+## 4. Methodological Safeguards (Correction C6)
+
+1. **Same-Model-Family Comparison Only:** Never compare raw `TreeSHAP` (`LightGBM`) magnitudes directly against `GradientExplainer` (`EdgeMLP`) magnitudes; evaluate `SCR` and `SRI` **within** each model family (`EdgeMLP` vs. `EdgeMLP`, `LightGBM` vs. `LightGBM`), or use one common model-agnostic explainer.
+2. **Grouped & Unstable-Feature SRI:** In addition to pre-chosen secondary artifacts ($S_{\text{sec}}$), compute `SRI` over **any unstable high-signal feature** whose cross-domain importance spikes unexpectedly after removing primary shortcuts.
+3. **Two-Stage Validation:** Validate `SCR`, `SRI`, and permutation drops on the **synthetic planted-shortcut model** first (confirming `ERM` has high planted-shortcut `SCR` while `V-REx`/`IRMv1` drop it), before auditing real `NF-*-v2` LODO models.

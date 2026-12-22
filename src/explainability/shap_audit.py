@@ -1,5 +1,7 @@
 """Phase 4: SHAP-based shortcut auditing (SCR, SRI, and permutation check)."""
 
+from __future__ import annotations
+
 from typing import Callable, Iterable
 import numpy as np
 
@@ -73,8 +75,36 @@ def permutation_importance_drop(
     }
 
 
+def compute_feature_shares(shap_values: np.ndarray, feature_names: list[str]) -> dict[str, float]:
+    """Return normalized mean |SHAP| share per feature (sums to 1.0)."""
+    importances = mean_abs_shap(shap_values)
+    total = float(np.sum(importances))
+    if total <= 0.0:
+        return {name: 0.0 for name in feature_names}
+    return {name: float(imp) / total for name, imp in zip(feature_names, importances)}
+
+
+def top_relocated_features(
+    shap_before: np.ndarray,
+    features_before: list[str],
+    shap_after: np.ndarray,
+    features_after: list[str],
+    top_k: int = 5,
+) -> list[tuple[str, float, float, float]]:
+    """Identify any shared features with largest positive SHAP share jump (Correction C6)."""
+    share_before = compute_feature_shares(shap_before, features_before)
+    share_after = compute_feature_shares(shap_after, features_after)
+    shared = [f for f in features_after if f in share_before]
+    deltas = []
+    for f in shared:
+        b, a = share_before[f], share_after[f]
+        deltas.append((f, b, a, a - b))
+    deltas.sort(key=lambda x: x[3], reverse=True)
+    return deltas[:top_k]
+
+
 def compute_shap_values(model, X_background: np.ndarray, X_eval: np.ndarray, model_type: str = "gbm") -> np.ndarray:
-    """Compute SHAP values for LightGBM ('gbm') or PyTorch EdgeMLP ('mlp')."""
+    """Compute 2D SHAP values (n_samples, n_features) for attack class (1)."""
     try:
         import shap
     except ImportError as exc:
@@ -83,10 +113,12 @@ def compute_shap_values(model, X_background: np.ndarray, X_eval: np.ndarray, mod
     if model_type == "gbm":
         explainer = shap.TreeExplainer(model)
         vals = explainer.shap_values(X_eval)
-        # Binary LightGBM may return [class0, class1] list; take positive class
         if isinstance(vals, list):
-            vals = vals[1]
-        return np.asarray(vals, dtype=np.float64)
+            vals = vals[1] if len(vals) > 1 else vals[0]
+        arr = np.asarray(vals, dtype=np.float64)
+        if arr.ndim == 3:
+            arr = arr[:, :, 1] if arr.shape[2] > 1 else arr[:, :, 0]
+        return arr
 
     if model_type == "mlp":
         import torch
@@ -97,7 +129,10 @@ def compute_shap_values(model, X_background: np.ndarray, X_eval: np.ndarray, mod
         explainer = shap.GradientExplainer(model, bg_tensor)
         vals = explainer.shap_values(eval_tensor)
         if isinstance(vals, list):
-            vals = vals[0]
-        return np.squeeze(np.asarray(vals, dtype=np.float64))
+            vals = vals[1] if len(vals) > 1 else vals[0]
+        arr = np.asarray(vals, dtype=np.float64)
+        if arr.ndim == 3:
+            arr = arr[:, :, 1] if arr.shape[2] > 1 else arr[:, :, 0]
+        return arr
 
     raise ValueError(f"Unsupported model_type {model_type!r}; expected 'gbm' or 'mlp'.")
