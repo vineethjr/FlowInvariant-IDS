@@ -41,3 +41,22 @@ This file grows with us in every phase. Every technical word is explained in one
 - **MCC (Matthews Correlation Coefficient):** A balanced report-card score from `-1` to `+1` that only looks good when the guard gets *both* Safe and Attack flows right (`0` means random guessing).
 - **AUROC & AUPRC:** Scores from `0` to `1` that measure how well the guard ranks Attacks higher than Safe flows across all possible alarm thresholds.
 - **Dummy Baseline:** A super-simple "always guess Attack" or "always guess Safe" rule used as a sanity floor so we never celebrate a useless model.
+
+---
+
+## Phase 3: Invariance Methods
+
+- **IRMv1 (Invariant Risk Minimization):** A training rule that penalizes the model whenever its best decision rule differs between source networks, pushing it to ignore network-specific shortcuts.
+- **V-REx (Variance Risk Extrapolation):** A training rule that adds a penalty when the model's error rate is uneven across source networks, forcing equal performance on both.
+- **GroupDRO (Group Distributionally Robust Optimization):** A training rule that gives extra attention to whichever source network the model is currently struggling on most.
+- **Planted-Shortcut Test:** A small fake-data sanity check where we deliberately plant a trick column that flips on the test network, to verify our anti-cheat methods actually work before running real data.
+- **Penalty Annealing:** Training normally (ERM) for the first few rounds so the model learns basic patterns, then turning on the anti-cheat penalty smoothly.
+
+---
+
+## Phase 4: Shortcut Audit
+
+- **SHAP (SHapley Additive exPlanations):** A fair credit-sharing score that tells us how much each column helped push the model's decision toward Attack or Safe.
+- **Shortcut Concentration Ratio (SCR):** The fraction (from `0` to `1`) of a model's total SHAP credit that goes to known shortcut/artifact columns.
+- **Shortcut Relocation Index (SRI):** How much the model's reliance on *secondary* artifact columns (like TTL or TCP window size) increased after removing primary shortcuts like ports.
+- **Permutation Test:** Shuffling one column randomly like a deck of cards to prove whether the model actually depends on that column to make its predictions.
